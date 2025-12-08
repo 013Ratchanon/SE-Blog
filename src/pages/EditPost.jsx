@@ -1,43 +1,59 @@
+// src/pages/EditPost.jsx
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 const EditPost = () => {
-  const { id } = useParams(); // ใช้ดึง post id จาก URL
+  const { id } = useParams();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [author, setAuthor] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
 
-  // ตัวอย่าง fetch data (คุณปรับตาม API ของคุณ)
+  // ⭐ โหลดโพสต์ที่ต้องแก้จาก localStorage
   useEffect(() => {
-    // mock data
-    const mock = {
-      title: "How to play football",
-      content: "This is the content...",
-      imageUrl: "https://picsum.photos/600/300",
-    };
+    const saved = JSON.parse(localStorage.getItem("editingPost"));
 
-    setTitle(mock.title);
-    setContent(mock.content);
-    setImageUrl(mock.imageUrl);
+    if (!saved || saved.id !== Number(id)) {
+      alert("ไม่พบข้อมูลโพสต์");
+      navigate("/");
+      return;
+    }
+
+    setTitle(saved.title);
+    setDescription(saved.description);
+    setImageUrl(saved.image);
+    setAuthor(saved.author);
+    setDate(saved.date);
+    setTime(saved.time);
   }, [id]);
 
+  // ⭐ บันทึกข้อมูลใหม่กลับไป localStorage
   const handleSubmit = (e) => {
     e.preventDefault();
 
     const updatedPost = {
-      id,
+      id: Number(id),
       title,
-      content,
-      imageUrl,
-      updatedAt: new Date(),
+      description,
+      image: imageUrl,
+      author,
+      date,
+      time,
     };
 
-    console.log("Updated Post:", updatedPost);
+    const stored = JSON.parse(localStorage.getItem("blogPosts")) || [];
+    const updatedList = stored.map((p) =>
+      p.id === Number(id) ? updatedPost : p
+    );
 
-    // redirect ไปหน้า post list หรือหน้า detail
-    navigate(`/blog/${id}`);
+    localStorage.setItem("blogPosts", JSON.stringify(updatedList));
+    localStorage.removeItem("editingPost");
+
+    navigate("/"); // กลับหน้าแรก
   };
 
   return (
@@ -53,14 +69,55 @@ const EditPost = () => {
           <input
             type="text"
             className="input input-bordered"
-            placeholder="Enter post title..."
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
           />
         </div>
 
-        {/* IMAGE URL */}
+        {/* AUTHOR */}
+        <div className="form-control">
+          <label className="label">
+            <span className="label-text font-semibold">Author</span>
+          </label>
+          <input
+            type="text"
+            className="input input-bordered"
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+            required
+          />
+        </div>
+
+        {/* DATE */}
+        <div className="form-control">
+          <label className="label">
+            <span className="label-text font-semibold">Publish Date</span>
+          </label>
+          <input
+            type="date"
+            className="input input-bordered"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            required
+          />
+        </div>
+
+        {/* TIME */}
+        <div className="form-control">
+          <label className="label">
+            <span className="label-text font-semibold">Publish Time</span>
+          </label>
+          <input
+            type="time"
+            className="input input-bordered"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            required
+          />
+        </div>
+
+        {/* IMAGE */}
         <div className="form-control">
           <label className="label">
             <span className="label-text font-semibold">Cover Image URL</span>
@@ -68,36 +125,28 @@ const EditPost = () => {
           <input
             type="text"
             className="input input-bordered"
-            placeholder="Image URL..."
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
           />
         </div>
 
-        {/* IMAGE PREVIEW */}
         {imageUrl && (
-          <img
-            src={imageUrl}
-            alt="Preview"
-            className="rounded-lg border shadow-md mb-4"
-          />
+          <img src={imageUrl} className="rounded-lg shadow-md" alt="preview" />
         )}
 
-        {/* CONTENT */}
+        {/* DESCRIPTION */}
         <div className="form-control">
           <label className="label">
             <span className="label-text font-semibold">Content</span>
           </label>
           <textarea
             className="textarea textarea-bordered h-40"
-            placeholder="Write your content..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
             required
           ></textarea>
         </div>
 
-        {/* BUTTONS */}
         <div className="flex justify-between mt-6">
           <button
             type="button"
